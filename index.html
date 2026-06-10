@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team Organisation Chart</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+
+    <!-- ───────────── HEADER ───────────── -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-logo">
+          <div class="logo-icon">🏢</div>
+          <div>
+            <h1>Team Organisation Chart</h1>
+            <p>Manage and visualise your team structure</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="openImportBtn">📄 Import from Word</button>
+          <button class="btn btn-primary" id="openModalBtn">＋ Add Team Member</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ───────────── STATS BAR ───────────── -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-number" id="totalMembers">0</span>
+        <span class="stat-label">Total Members</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number" id="totalRoles">0</span>
+        <span class="stat-label">Unique Roles</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number" id="avgBaxter">0</span>
+        <span class="stat-label">Avg. Baxter Exp (yrs)</span>
+      </div>
+    </div>
+
+    <!-- ───────────── TOOLBAR ───────────── -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name, ID or role…" />
+      </div>
+      <div class="filter-group">
+        <select id="roleFilter"><option value="">All Roles</option></select>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridViewBtn" title="Grid View">⊞</button>
+        <button class="view-btn" id="listViewBtn" title="List View">☰</button>
+        <button class="view-btn" id="hierarchyViewBtn" title="Hierarchy View">🏢</button>
+      </div>
+    </div>
+
+    <!-- ───────────── MAIN GRID ───────────── -->
+    <main class="main-content">
+      <div class="org-chart-grid" id="orgChartGrid"></div>
+      <div class="org-hierarchy" id="orgHierarchy"></div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">👥</div>
+        <h2>No Team Members Yet</h2>
+        <p>Start building your organisation chart by adding your first team member.</p>
+        <button class="btn btn-primary" id="emptyAddBtn">＋ Add First Member</button>
+      </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════
+         ADD / EDIT MODAL
+    ═══════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modalTitle">Add Team Member</h2>
+          <button class="modal-close" id="closeModalBtn">✕</button>
+        </div>
+
+        <form id="memberForm" novalidate>
+
+          <!-- ── Photo Upload ── -->
+          <div class="section-block">
+            <div class="section-label">Profile Photo</div>
+            <div class="photo-upload-section">
+              <div class="photo-preview" id="photoPreview">
+                <span class="photo-placeholder-icon">👤</span>
+              </div>
+              <div class="photo-upload-actions">
+                <label class="btn btn-outline" for="photoInput">📷 Upload Photo</label>
+                <input type="file" id="photoInput" accept="image/*" style="display:none" />
+                <button type="button" class="btn btn-ghost remove-photo-btn" id="removePhotoBtn" style="display:none">🗑 Remove</button>
+              </div>
+              <p class="photo-hint">JPG · PNG · GIF · WEBP &nbsp;|&nbsp; Max 5 MB</p>
+            </div>
+          </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+          <!-- ── Core Details ── -->
+          <div class="section-block">
+            <div class="section-label">Core Details</div>
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="memberName">Full Name <span class="required">*</span></label>
+                <input type="text" id="memberName" placeholder="e.g. Jane Smith" maxlength="60" />
+                <span class="error-msg" id="nameError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="employeeId">Employee ID <span class="required">*</span></label>
+                <input type="text" id="employeeId" placeholder="e.g. EMP-0042" maxlength="20" />
+                <span class="error-msg" id="idError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="jobRole">Role <span class="required">*</span></label>
+                <input type="text" id="jobRole" placeholder="e.g. Senior Software Engineer" maxlength="80" />
+                <span class="error-msg" id="roleError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="designation">Designation <span class="required">*</span></label>
+                <input type="text" id="designation" placeholder="e.g. Associate Manager" maxlength="80" />
+                <span class="error-msg" id="designationError"></span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ── Manager Assignment ── -->
+          <div class="section-block">
+            <div class="section-label">Reporting Structure</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="managerSelect">Reports To (Manager)</label>
+                <select id="managerSelect">
+                  <option value="">No Manager (Top Level)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Experience ── -->
+          <div class="section-block">
+            <div class="section-label">Experience</div>
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="baxterExp">Baxter Experience <span class="required">*</span></label>
+                <div class="input-suffix-wrap">
+                  <input type="number" id="baxterExp" placeholder="0" min="0" max="60" step="0.5" />
+                  <span class="input-suffix">yrs</span>
+                </div>
+                <span class="error-msg" id="baxterExpError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="overallExp">Overall Experience <span class="required">*</span></label>
+                <div class="input-suffix-wrap">
+                  <input type="number" id="overallExp" placeholder="0" min="0" max="60" step="0.5" />
+                  <span class="input-suffix">yrs</span>
+                </div>
+                <span class="error-msg" id="overallExpError"></span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ── Skill Set ── -->
+          <div class="section-block">
+            <div class="section-label">Skill Set</div>
+            <div class="form-group full-width">
+              <label for="skillInput">Add Skills</label>
+              <div class="tag-input-wrapper" id="skillTagWrapper">
+                <div class="tags-container" id="skillTags"></div>
+                <input type="text" id="skillInput" placeholder="Type a skill and press Enter…" />
+              </div>
+              <p class="field-hint">Press <kbd>Enter</kbd> or <kbd>,</kbd> to add each skill</p>
+            </div>
+          </div>
+
+          <!-- ── Strengths ── -->
+          <div class="section-block">
+            <div class="section-label">Strengths</div>
+            <div class="form-group full-width">
+              <label for="strengthInput">Add Strengths</label>
+              <div class="tag-input-wrapper" id="strengthTagWrapper">
+                <div class="tags-container" id="strengthTags"></div>
+                <input type="text" id="strengthInput" placeholder="Type a strength and press Enter…" />
+              </div>
+              <p class="field-hint">Press <kbd>Enter</kbd> or <kbd>,</kbd> to add each strength</p>
+            </div>
+          </div>
+
+          <!-- ── Current Responsibilities ── -->
+          <div class="section-block">
+            <div class="section-label">Current Responsibilities</div>
+            <div class="form-group full-width">
+              <label for="responsibilities">Responsibilities</label>
+              <textarea id="responsibilities" rows="4" placeholder="Describe current responsibilities…"></textarea>
+            </div>
+          </div>
+
+          <!-- ── Career Path ── -->
+          <div class="section-block">
+            <div class="section-label">Career Path</div>
+            <div class="form-group full-width">
+              <label for="careerPath">Career Path</label>
+              <textarea id="careerPath" rows="4" placeholder="Describe career progression and future goals…"></textarea>
+            </div>
+          </div>
+
+          <!-- ── Achievements ── -->
+          <div class="section-block">
+            <div class="section-label">Achievements</div>
+            <div class="form-group full-width">
+              <label for="achievementInput">Add Achievements</label>
+              <div class="tag-input-wrapper" id="achievementTagWrapper">
+                <div class="tags-container" id="achievementTags"></div>
+                <input type="text" id="achievementInput" placeholder="Type an achievement and press Enter…" />
+              </div>
+              <p class="field-hint">Press <kbd>Enter</kbd> or <kbd>,</kbd> to add each achievement</p>
+            </div>
+          </div>
+
+          <!-- ── Additional Notes ── -->
+          <div class="section-block">
+            <div class="section-label">Additional Notes</div>
+            <div class="form-group full-width">
+              <label for="additionalNotes">Notes</label>
+              <textarea id="additionalNotes" rows="3" placeholder="Any additional notes or comments…"></textarea>
+            </div>
+          </div>
+
+          <!-- ── Footer ── -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">💾 Save Member</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         DETAIL VIEW MODAL
+    ═══════════════════════════════════════ -->
+    <div class="modal-overlay" id="detailOverlay">
+      <div class="modal modal-detail">
+        <div class="modal-header">
+          <h2>Member Profile</h2>
+          <button class="modal-close" id="closeDetailBtn">✕</button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="editFromDetailBtn">✏️ Edit</button>
+          <button class="btn btn-danger" id="deleteFromDetailBtn">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         DELETE CONFIRM MODAL
+    ═══════════════════════════════════════ -->
+    <div class="modal-overlay" id="deleteOverlay">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <h2>Confirm Delete</h2>
+          <button class="modal-close" id="closeDeleteBtn">✕</button>
+        </div>
+        <div class="delete-body">
+          <div class="delete-icon">⚠️</div>
+          <p>Are you sure you want to remove <strong id="deleteNameLabel"></strong> from the organisation chart?</p>
+          <p class="delete-sub">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" id="cancelDeleteBtn">Cancel</button>
+          <button class="btn btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         IMPORT FROM WORD MODAL
+    ═══════════════════════════════════════ -->
+    <div class="modal-overlay" id="importOverlay">
+      <div class="modal modal-import">
+        <div class="modal-header">
+          <h2 id="importModalTitle">📄 Import Profile from Word</h2>
+          <button class="modal-close" id="closeImportBtn">✕</button>
+        </div>
+
+        <!-- Step 1 : Drop Zone -->
+        <div id="importStep1">
+          <div class="import-body">
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon">📄</div>
+              <div class="dropzone-title">Drop your Word document here</div>
+              <div class="dropzone-sub">or click to browse</div>
+              <div class="dropzone-hint">.docx files only · Max 10 MB</div>
+              <input type="file" id="docxInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </div>
+
+            <div class="import-guide">
+              <div class="guide-title">📋 How to format your Word document</div>
+              <p>The document should contain labelled fields. Any of these label formats are recognised:</p>
+              <div class="guide-fields">
+                <div class="guide-field"><span class="guide-key">Name / Full Name</span></div>
+                <div class="guide-field"><span class="guide-key">Employee ID / EMP ID</span></div>
+                <div class="guide-field"><span class="guide-key">Role / Job Role / Job Title</span></div>
+                <div class="guide-field"><span class="guide-key">Designation</span></div>
+                <div class="guide-field"><span class="guide-key">Baxter Experience / Baxter Exp</span></div>
+                <div class="guide-field"><span class="guide-key">Overall Experience / Total Experience</span></div>
+                <div class="guide-field"><span class="guide-key">Skills / Skill Set / Key Skills</span></div>
+                <div class="guide-field"><span class="guide-key">Strengths / Key Strengths</span></div>
+                <div class="guide-field"><span class="guide-key">Responsibilities / Current Responsibilities</span></div>
+                <div class="guide-field"><span class="guide-key">Career Path / Career Progression</span></div>
+                <div class="guide-field"><span class="guide-key">Achievements / Key Achievements</span></div>
+                <div class="guide-field"><span class="guide-key">Notes / Additional Notes</span></div>
+              </div>
+              <p class="guide-example">Example line: <code>Name: Jane Smith</code> &nbsp;or&nbsp; <code>Skills: Python, SQL, Azure</code></p>
+              <a class="btn btn-ghost btn-sm" id="downloadTemplateBtn">⬇ Download Template</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 : Parsing / Progress -->
+        <div id="importStep2" style="display:none">
+          <div class="import-parsing">
+            <div class="parsing-spinner"></div>
+            <div class="parsing-label" id="parsingLabel">Reading document…</div>
+          </div>
+        </div>
+
+        <!-- Step 3 : Review extracted data -->
+        <div id="importStep3" style="display:none">
+          <div class="import-review-header">
+            <div class="review-file-info" id="reviewFileInfo"></div>
+            <div class="review-status" id="reviewStatus"></div>
+          </div>
+          <!-- Raw text debug panel -->
+          <div class="raw-text-panel" id="rawTextPanel" style="display:none">
+            <div class="raw-text-header">
+              <span>🔍 Raw extracted text (debug)</span>
+              <button class="btn btn-ghost btn-sm" id="hideRawBtn">Hide</button>
+            </div>
+            <pre class="raw-text-body" id="rawTextBody"></pre>
+          </div>
+          <div class="import-review-body">
+            <div class="review-grid" id="reviewGrid"></div>
+          </div>
+          <div class="import-review-note">
+            <span>✏️ Review and edit the extracted fields below before saving. Missing fields are highlighted.</span>
+            &nbsp;·&nbsp;
+            <button class="btn btn-ghost btn-sm" id="showRawBtn">🔍 Show raw text</button>
+          </div>
+        </div>
+
+        <div class="modal-footer" id="importFooter">
+          <button class="btn btn-ghost" id="cancelImportBtn">Cancel</button>
+          <button class="btn btn-primary" id="confirmImportBtn" style="display:none">✅ Create Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- mammoth.js — client-side .docx → text extraction (no server needed) -->
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
